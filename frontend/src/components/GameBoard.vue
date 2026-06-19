@@ -30,10 +30,11 @@ const movesList = computed(() =>
 );
 
 function drawBoard(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = '#1a3a2a';
+  const theme = store.currentTheme;
+  ctx.fillStyle = theme.background;
   ctx.fillRect(0, 0, canvasSize, canvasSize);
 
-  ctx.strokeStyle = '#3d7a5a';
+  ctx.strokeStyle = theme.gridLine;
   ctx.lineWidth = 1;
 
   for (let i = 0; i < BOARD_SIZE; i++) {
@@ -51,7 +52,7 @@ function drawBoard(ctx: CanvasRenderingContext2D) {
 
   // Star points
   const starPoints = [[3, 3], [3, 11], [11, 3], [11, 11], [7, 7]];
-  ctx.fillStyle = '#5aaa7a';
+  ctx.fillStyle = theme.starPoint;
   for (const [r, c] of starPoints) {
     ctx.beginPath();
     ctx.arc(PADDING + c * CELL_SIZE, PADDING + r * CELL_SIZE, 4, 0, Math.PI * 2);
@@ -64,21 +65,19 @@ function drawStone(ctx: CanvasRenderingContext2D, row: number, col: number, play
   const y = PADDING + row * CELL_SIZE;
   const radius = CELL_SIZE * 0.42;
 
+  const stoneStyle = store.currentStoneStyle;
+  const colors = player === 1 ? stoneStyle.black : stoneStyle.white;
+
   const gradient = ctx.createRadialGradient(x - 3, y - 3, 2, x, y, radius);
-  if (player === 1) {
-    gradient.addColorStop(0, '#555');
-    gradient.addColorStop(1, '#111');
-  } else {
-    gradient.addColorStop(0, '#fff');
-    gradient.addColorStop(1, '#ccc');
-  }
+  gradient.addColorStop(0, colors.inner);
+  gradient.addColorStop(1, colors.outer);
 
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.fillStyle = gradient;
   ctx.fill();
 
-  ctx.strokeStyle = player === 1 ? '#000' : '#aaa';
+  ctx.strokeStyle = colors.border;
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -135,5 +134,5 @@ function handleClick(e: MouseEvent) {
 }
 
 onMounted(() => render());
-watch([boardData, () => store.replayIndex, () => store.status], () => render());
+watch([boardData, () => store.replayIndex, () => store.status, () => store.currentThemeId, () => store.currentStoneStyleId], () => render());
 </script>

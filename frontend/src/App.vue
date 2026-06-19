@@ -26,7 +26,15 @@
             <div class="flex justify-between">
               <span class="text-gray-400">当前回合</span>
               <span class="flex items-center gap-1">
-                <span class="inline-block w-3 h-3 rounded-full" :class="store.currentPlayer === 1 ? 'bg-gray-800 border border-gray-600' : 'bg-white'"></span>
+                <span
+                  class="inline-block w-3 h-3 rounded-full"
+                  :style="{
+                    background: store.currentPlayer === 1
+                      ? `radial-gradient(circle at 30% 30%, ${store.currentStoneStyle.black.inner}, ${store.currentStoneStyle.black.outer})`
+                      : `radial-gradient(circle at 30% 30%, ${store.currentStoneStyle.white.inner}, ${store.currentStoneStyle.white.outer})`,
+                    border: `1px solid ${store.currentPlayer === 1 ? store.currentStoneStyle.black.border : store.currentStoneStyle.white.border}`,
+                  }"
+                ></span>
                 {{ store.currentPlayer === 1 ? '黑棋' : '白棋' }}
               </span>
             </div>
@@ -108,6 +116,9 @@
           </div>
         </div>
 
+        <!-- Theme Selector -->
+        <ThemeSelector />
+
         <!-- Replay Panel -->
         <ReplayPanel />
       </div>
@@ -120,6 +131,7 @@ import { computed } from 'vue';
 import { useGameStore } from './store/game';
 import GameBoard from './components/GameBoard.vue';
 import ReplayPanel from './components/ReplayPanel.vue';
+import ThemeSelector from './components/ThemeSelector.vue';
 
 const store = useGameStore();
 

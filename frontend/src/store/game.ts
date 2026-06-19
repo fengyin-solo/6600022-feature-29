@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import type { BoardState, Move, GameRecord, AIConfig, GameStatus } from '../types';
+import { BOARD_THEMES, STONE_STYLES } from '../types';
 
 const BOARD_SIZE = 15;
 const EMPTY = 0;
@@ -201,6 +202,29 @@ export const useGameStore = defineStore('game', () => {
   const aiConfig = ref<AIConfig>({ depth: 3, enabled: true, playerColor: WHITE });
   const isAiThinking = ref(false);
 
+  // Theme
+  const currentThemeId = ref<string>('classic-green');
+  const currentStoneStyleId = ref<string>('classic');
+
+  const currentTheme = computed(() =>
+    BOARD_THEMES.find(t => t.id === currentThemeId.value) || BOARD_THEMES[0]
+  );
+  const currentStoneStyle = computed(() =>
+    STONE_STYLES.find(s => s.id === currentStoneStyleId.value) || STONE_STYLES[0]
+  );
+
+  function setTheme(themeId: string) {
+    if (BOARD_THEMES.some(t => t.id === themeId)) {
+      currentThemeId.value = themeId;
+    }
+  }
+
+  function setStoneStyle(styleId: string) {
+    if (STONE_STYLES.some(s => s.id === styleId)) {
+      currentStoneStyleId.value = styleId;
+    }
+  }
+
   // Replay
   const replayMoves = ref<Move[]>([]);
   const replayIndex = ref(0);
@@ -357,9 +381,10 @@ export const useGameStore = defineStore('game', () => {
 
   return {
     board, currentPlayer, moves, status, winner, gameRecords, aiConfig, isAiThinking,
+    currentThemeId, currentStoneStyleId, currentTheme, currentStoneStyle,
     replayMoves, replayIndex, replayBoard, isReplayPlaying, replaySpeed,
     currentMoveCount, isGameOver,
-    startGame, placeStone, aiMove, saveRecord,
+    startGame, placeStone, aiMove, saveRecord, setTheme, setStoneStyle,
     startReplay, replayStepForward, replayStepBack, replayGoToStart, replayGoToEnd,
     toggleReplayPlay, setReplaySpeed, stopReplay, checkWin,
   };
